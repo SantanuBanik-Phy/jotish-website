@@ -96,7 +96,7 @@ function buildRow(
   };
 }
 
-export function computeKundali(input: BirthInput): KundaliResult {
+export function computeKundali(input: BirthInput, now: Date = new Date()): KundaliResult {
   const err = validateInput(input);
   if (err) throw new Error(err);
   const { place } = input;
@@ -180,6 +180,8 @@ export function computeKundali(input: BirthInput): KundaliResult {
       years: p.years,
       start: toLocal(p.startJd).toISODate()!,
       end: toLocal(p.endJd).toISODate()!,
+      startJd: p.startJd,
+      endJd: p.endJd,
     }));
   const vim = vimshottari(moon.lon, jd);
   const ash = ashtottari(moon.lon, jd);
@@ -212,6 +214,16 @@ export function computeKundali(input: BirthInput): KundaliResult {
     },
     bengaliDate: { ...bd, sankrantiIso: toLocal(sank.jd).toISO()! },
     moon: moonInfo,
+    transit: (() => {
+      const tj = jdFromMillis(now.getTime());
+      return {
+        jd: tj,
+        iso: now.toISOString(),
+        saturn: siderealPosition(tj, "saturn").lon,
+        jupiter: siderealPosition(tj, "jupiter").lon,
+        rahu: siderealPosition(tj, "rahu").lon,
+      };
+    })(),
     vimshottari: {
       birthLord: vim.birthLord,
       balanceYears: vim.balanceYears,

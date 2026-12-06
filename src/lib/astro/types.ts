@@ -40,6 +40,8 @@ export interface DashaRow {
   years: number;
   start: string; // ISO date (local)
   end: string;
+  startJd: number;
+  endJd: number;
 }
 
 export interface KundaliResult {
@@ -83,6 +85,14 @@ export interface KundaliResult {
     yoni: string;
     nadi: string;
     vashya: string;
+  };
+  /** Sidereal positions at the moment of calculation (for gochar / sade sati). */
+  transit: {
+    jd: number;
+    iso: string;
+    saturn: number;
+    jupiter: number;
+    rahu: number;
   };
   vimshottari: { birthLord: PlanetId; balanceYears: number; periods: DashaRow[] };
   ashtottari: { birthLord: PlanetId; balanceYears: number; periods: DashaRow[] };

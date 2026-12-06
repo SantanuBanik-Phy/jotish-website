@@ -1,7 +1,7 @@
 // North-Indian (diamond) style chart. House 1 is the top-centre diamond and
 // houses run anticlockwise. Each house shows its sign number and occupants.
-import { PLANET_SHORT_BN } from "@/lib/astro/constants";
-import { toBn } from "@/lib/astro/bn";
+import { NAKSHATRA_BN, PLANET_BN, PLANET_SHORT_BN, RASHI_BN } from "@/lib/astro/constants";
+import { formatDmsBn, toBn } from "@/lib/astro/bn";
 import type { PlanetRow } from "@/lib/astro/types";
 
 const S = 300;
@@ -24,7 +24,9 @@ const HOUSE_POS: [number, number, number, number, number][] = [
 
 export interface ChartItem {
   label: string;
-  house: number; // 1-12
+  house: number; // 1-12 counted from the lagna
+  sign: number; // 0-11
+  tip?: string; // hover text
 }
 
 export function itemsFromRows(
@@ -33,14 +35,25 @@ export function itemsFromRows(
   opts: { navamsha?: boolean; withDegrees?: boolean } = {},
 ): { lagnaSign: number; items: ChartItem[] } {
   const lagnaSign = opts.navamsha ? lagna.navamsha : lagna.rashi;
-  const items: ChartItem[] = [{ label: "ল", house: 1 }];
+  const items: ChartItem[] = [
+    {
+      label: "ল",
+      house: 1,
+      sign: lagnaSign,
+      tip: `লগ্ন: ${RASHI_BN[lagnaSign]}${opts.navamsha ? "" : ` ${formatDmsBn(lagna.degInSign)}`}`,
+    },
+  ];
   for (const p of planets) {
     if (p.id === "lagna") continue;
     const sign = opts.navamsha ? p.navamsha : p.rashi;
     let label = PLANET_SHORT_BN[p.id];
     if (p.retrograde && p.id !== "rahu" && p.id !== "ketu") label += "(ব)";
     if (opts.withDegrees) label += ` ${toBn(Math.floor(p.degInSign))}°`;
-    items.push({ label, house: ((sign - lagnaSign + 12) % 12) + 1 });
+    const house = ((sign - lagnaSign + 12) % 12) + 1;
+    const tip = opts.navamsha
+      ? `${PLANET_BN[p.id]}: নবাংশে ${RASHI_BN[sign]}`
+      : `${PLANET_BN[p.id]}: ${RASHI_BN[sign]} ${formatDmsBn(p.degInSign)}, ${toBn(house)} ভাব, ${NAKSHATRA_BN[p.nakshatra]} (${toBn(p.pada)})${p.retrograde && p.id !== "rahu" && p.id !== "ketu" ? ", বক্রী" : ""}`;
+    items.push({ label, house, sign, tip });
   }
   return { lagnaSign, items };
 }
@@ -56,8 +69,8 @@ export default function NorthChart({
   title?: string;
   color?: string;
 }) {
-  const byHouse: string[][] = Array.from({ length: 12 }, () => []);
-  for (const it of items) byHouse[it.house - 1].push(it.label);
+  const byHouse: ChartItem[][] = Array.from({ length: 12 }, () => []);
+  for (const it of items) byHouse[it.house - 1].push(it);
   return (
     <svg
       viewBox={`0 0 ${S} ${S}`}
@@ -74,9 +87,9 @@ export default function NorthChart({
       {HOUSE_POS.map(([px, py, sx, sy, perLine], h) => {
         const sign = ((lagnaSign + h) % 12) + 1;
         const labels = byHouse[h];
-        const lines: string[] = [];
+        const lines: ChartItem[][] = [];
         for (let i = 0; i < labels.length; i += perLine)
-          lines.push(labels.slice(i, i + perLine).join(" "));
+          lines.push(labels.slice(i, i + perLine));
         const lh = lines.length > 4 ? 13 : 15;
         const y0 = py - ((lines.length - 1) * lh) / 2;
         return (
@@ -100,9 +113,14 @@ export default function NorthChart({
                 dominantBaseline="middle"
                 fontSize={perLine === 1 ? 12 : 13}
                 fontWeight="700"
-                fill={h === 0 && i === 0 ? color : "#1f2937"}
               >
-                {ln}
+                {ln.map((it, k) => (
+                  <tspan key={k} fill={it.label === "ল" ? color : "#1f2937"} className="chart-label">
+                    {k > 0 ? " " : ""}
+                    {it.label}
+                    {it.tip ? <title>{it.tip}</title> : null}
+                  </tspan>
+                ))}
               </text>
             ))}
           </g>

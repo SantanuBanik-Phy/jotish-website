@@ -1,4 +1,4 @@
-# শুভ জন্মপত্রিকা (ঠিকুজি) — Bengali Vedic astrology web app
+# শান্তনু জ্যোতিষ — Bengali Vedic astrology web app
 
 নাম, জন্ম তারিখ, সময় ও জন্মস্থান দিলে নির্ভুল বৈদিক জন্মকুণ্ডলী গণনা করে
 দুই পাতার (A4 landscape) প্রিন্টযোগ্য বাংলা জন্মপত্রিকা তৈরি করে।
@@ -23,6 +23,16 @@
   - Vimshottari (120 y) and Ashtottari (108 y) mahadasha tables with balance at birth
     (dasha year = 365.25 days, see `DASHA_YEAR_DAYS`).
   - D1 rashi chakra and D9 navamsha (North-Indian diamond charts).
+- **Interactive reading** (tabs): Bengali/East-Indian or North-Indian chart (toggle,
+  hover/tap for details), graha table, current মহাদশা/অন্তর্দশা/প্রত্যন্তর, full
+  antardasha tables, লগ্ন ও রাশি ফল, each graha's bhava result, nine life areas
+  (ভাগ্য, কর্ম, বিবাহ, ধন, বিদ্যা …) scored from lord placement, dignity, occupants and aspects.
+- **দোষ**: মাঙ্গলিক (lagna & moon, with cancellations), কালসর্প, শনির সাড়েসাতি /
+  কণ্টক / অষ্টম শনি (live transit), গ্রহণ, গুরু চণ্ডাল, পিতৃ, কেমদ্রুম — with remedies.
+- **যোগ**: গজকেশরী, বুধাদিত্য, পঞ্চ মহাপুরুষ, চন্দ্র-মঙ্গল, রাজযোগ, যোগকারক, ধনযোগ,
+  বিপরীত রাজযোগ, নীচভঙ্গ, সুনফা/অনফা/দুরুধরা, অমলা, অধি.
+- **বিবাহ মিলন** (`/milan`): Ashtakoota 36-guna matching with nadi/bhakoot exceptions
+  and manglik comparison.
 - **Patra**: decorative red/gold border, শ্রীশ্রী গণেশায় নমঃ, Om-sun and lotus emblems
   (original SVG), traditional shlokas, auto-filled jataka paragraph, জন্ম কুণ্ডলী,
   জন্ম বিবরণ, জ্যোতিষ তথ্য, brand box; page 2 with গ্রহস্ফুট table, panchang,
@@ -37,7 +47,7 @@
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # vitest: 112 unit + cross-check tests
+npm test           # vitest: 130 unit, cross-check and reference tests
 npm run build
 ```
 
@@ -52,6 +62,8 @@ npm run build
 - A real printed patra (25 Dec 2023, 21:35, Satkhira): lagna, rashi, nakshatra, tithi,
   yoga, karana, বার, ৯ পৌষ ১৪৩০, শকাব্দ ১৯৪৫, গণ/বর্ণ/যোনি/নাড়ী, ইষ্টকাল ৩৭ দণ্ড ১৫ পল all match.
 - পয়লা বৈশাখ 2023/2024/2025 fall on the West Bengal dates.
+- Drik Panchang (Kolkata, 25 Dec 2023): sunrise/sunset, dinamana, and the end times of
+  Rohini, Garaja karana, Chaturdashi and Shubha yoga all match within 2 minutes.
 
 ## Configuration (environment variables)
 

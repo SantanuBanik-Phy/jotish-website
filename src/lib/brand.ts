@@ -14,11 +14,11 @@ export interface BrandSettings {
 }
 
 export const DEFAULT_BRAND: BrandSettings = {
-  orgName: process.env.NEXT_PUBLIC_BRAND_NAME || "আপনার জ্যোতিষালয়",
-  astrologer: process.env.NEXT_PUBLIC_BRAND_ASTROLOGER || "জ্যোতিষী: আপনার নাম",
+  orgName: process.env.NEXT_PUBLIC_BRAND_NAME || "শান্তনু জ্যোতিষ",
+  astrologer: process.env.NEXT_PUBLIC_BRAND_ASTROLOGER || "জ্যোতিষী শান্তনু",
   qualification:
-    process.env.NEXT_PUBLIC_BRAND_QUALIFICATION || "জ্যোতিষ শাস্ত্রী",
-  address: process.env.NEXT_PUBLIC_BRAND_ADDRESS || "ঠিকানা লিখুন",
+    process.env.NEXT_PUBLIC_BRAND_QUALIFICATION || "বৈদিক জ্যোতিষ ও কোষ্ঠী বিচার",
+  address: process.env.NEXT_PUBLIC_BRAND_ADDRESS || "ঠিকানা: সেটিংস থেকে লিখুন",
   phone: process.env.NEXT_PUBLIC_BRAND_PHONE || "+৯১ ০০০০০ ০০০০০",
   website: process.env.NEXT_PUBLIC_BRAND_WEBSITE || "www.example.com",
   logoDataUrl: "",

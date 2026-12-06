@@ -6,16 +6,20 @@ import "@fontsource/noto-serif-bengali/800.css";
 import "@fontsource/hind-siliguri/400.css";
 import "@fontsource/hind-siliguri/600.css";
 import "./globals.css";
+import SiteHeader from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
-  title: "শুভ জন্মপত্রিকা — বৈদিক কোষ্ঠী",
+  title: "শান্তনু জ্যোতিষ — নির্ভুল বাংলা জন্মপত্রিকা ও কোষ্ঠী বিচার",
   description: "নাম, জন্ম তারিখ, সময় ও স্থান দিয়ে নির্ভুল বাংলা জন্মপত্রিকা (ঠিকুজি) তৈরি করুন",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="bn">
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        <SiteHeader />
+        {children}
+      </body>
     </html>
   );
 }

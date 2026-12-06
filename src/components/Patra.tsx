@@ -28,7 +28,9 @@ import {
   toBn,
 } from "@/lib/patra/format";
 import { formatTimeBn } from "@/lib/astro/bn";
-import NorthChart, { itemsFromRows } from "./NorthChart";
+import { itemsFromRows } from "./NorthChart";
+import KundaliChart from "./KundaliChart";
+import type { ChartStyle } from "@/lib/prefs";
 import { Lotus, OmSun } from "./Emblems";
 
 function BrandBox({ brand }: { brand: BrandSettings }) {
@@ -71,8 +73,11 @@ function PageFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
-const Patra = forwardRef<HTMLDivElement, { r: KundaliResult; brand: BrandSettings }>(
-  function Patra({ r, brand }, ref) {
+const Patra = forwardRef<
+  HTMLDivElement,
+  { r: KundaliResult; brand: BrandSettings; chartStyle: ChartStyle }
+>(
+  function Patra({ r, brand, chartStyle }, ref) {
     const { y, mo, d, h, mi } = birthDateParts(r);
     const i = r.input;
     const p = r.panchang;
@@ -131,7 +136,7 @@ const Patra = forwardRef<HTMLDivElement, { r: KundaliResult; brand: BrandSetting
             <div className="patra-box">
               <div className="box-title">জন্ম কুণ্ডলী (রাশিচক্র)</div>
               <div className="chart-wrap">
-                <NorthChart lagnaSign={d1.lagnaSign} items={d1.items} />
+                <KundaliChart style={chartStyle} lagnaSign={d1.lagnaSign} items={d1.items} centerText={["রাশিচক্র", `লগ্ন: ${RASHI_BN[r.lagna.rashi]}`]} />
               </div>
             </div>
             <div className="patra-box">
@@ -255,7 +260,7 @@ const Patra = forwardRef<HTMLDivElement, { r: KundaliResult; brand: BrandSetting
               <div className="patra-box">
                 <div className="box-title">নবাংশ চক্র</div>
                 <div className="chart-wrap small">
-                  <NorthChart lagnaSign={d9.lagnaSign} items={d9.items} />
+                  <KundaliChart style={chartStyle} lagnaSign={d9.lagnaSign} items={d9.items} centerText={["নবাংশ", `লগ্ন: ${RASHI_BN[r.lagna.navamsha]}`]} />
                 </div>
               </div>
               <BrandBox brand={brand} />

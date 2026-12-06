@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useRef, useState } from "react";
 import type { BirthInput, KundaliResult } from "@/lib/astro/types";
 import { toBn } from "@/lib/astro/bn";
@@ -8,6 +7,9 @@ import { deleteSaved, saveKundali, useSaved } from "@/lib/storage";
 import Patra from "./Patra";
 import PlaceSearch from "./PlaceSearch";
 import ScaleToFit from "./ScaleToFit";
+import Report, { type ReportTab } from "./Report";
+import { useChartStyle } from "@/lib/prefs";
+import { OmSun } from "./Emblems";
 
 // 297mm at 96 dpi.
 const PAGE_WIDTH_PX = Math.round((297 / 25.4) * 96);
@@ -94,6 +96,8 @@ export default function JotishApp() {
   const [pdfBusy, setPdfBusy] = useState(false);
   const saved = useSaved();
   const brand = useBrand();
+  const chartStyle = useChartStyle();
+  const [tab, setTab] = useState<ReportTab | "patra">("summary");
   const patraRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
 
@@ -131,7 +135,12 @@ export default function JotishApp() {
         utcOffsetMinutes: offset,
       },
     };
+    await compute(input);
+  }
+
+  async function compute(input: BirthInput) {
     setBusy(true);
+    setError(null);
     try {
       const res = await fetch("/api/kundali", {
         method: "POST",
@@ -141,6 +150,7 @@ export default function JotishApp() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "গণনায় সমস্যা");
       setResult(data as KundaliResult);
+      setTab("summary");
       saveKundali(data as KundaliResult);
       setTimeout(() => previewRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
     } catch (err) {
@@ -183,19 +193,22 @@ export default function JotishApp() {
 
   return (
     <main className="mx-auto max-w-6xl px-3 py-5 sm:px-6 print:m-0 print:max-w-none print:p-0">
-      <header className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-serif text-2xl font-extrabold text-red-800 sm:text-3xl">
-            শুভ জন্মপত্রিকা (ঠিকুজি)
-          </h1>
-          <p className="text-sm text-amber-900">
-            {brand.orgName} · বৈদিক (নিরয়ণ, লাহিড়ী অয়নাংশ) জন্মকুণ্ডলী
-          </p>
+      <section className="no-print relative mb-6 overflow-hidden rounded-2xl border border-amber-300 bg-gradient-to-br from-red-900 via-red-800 to-amber-600 p-5 text-amber-50 shadow-lg sm:p-8">
+        <div className="pointer-events-none absolute -right-10 -top-10 opacity-20">
+          <OmSun size={220} />
         </div>
-        <Link href="/admin" className="rounded-md border border-amber-400 px-3 py-1.5 text-sm text-amber-900 hover:bg-amber-100">
-          ⚙ সেটিংস
-        </Link>
-      </header>
+        <p className="text-sm font-semibold text-amber-200">॥ শ্রীশ্রী গণেশায় নমঃ ॥</p>
+        <h1 className="mt-1 font-serif text-3xl font-extrabold sm:text-4xl">{brand.orgName}</h1>
+        <p className="mt-2 max-w-2xl text-amber-100">
+          নাম, জন্ম তারিখ, সময় ও স্থান দিন — সুইস এফিমেরিস দিয়ে নির্ভুল বৈদিক গণনায় তৈরি হবে আপনার শুভ জন্মপত্রিকা,
+          বর্তমান দশা, দোষ-যোগ বিচার ও জীবনের প্রতিটি দিকের ফলাফল।
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs">
+          {["লাহিড়ী অয়নাংশ", "বাংলা ও উত্তর ভারতীয় কুণ্ডলী", "বিংশোত্তরী ও অষ্টোত্তরী দশা", "মাঙ্গলিক · কালসর্প · সাড়েসাতি", "প্রিন্ট ও PDF"].map((t) => (
+            <span key={t} className="rounded-full bg-white/15 px-3 py-1">{t}</span>
+          ))}
+        </div>
+      </section>
 
       <div className="no-print grid gap-5 lg:grid-cols-[1fr_300px]">
         <form onSubmit={submit} className="card space-y-4">
@@ -295,9 +308,8 @@ export default function JotishApp() {
                   <button
                     className="text-left"
                     onClick={() => {
-                      setResult(s.result);
                       setF(formFromInput(s.result.input));
-                      setTimeout(() => previewRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
+                      void compute(s.result.input);
                     }}
                   >
                     <div className="font-semibold text-red-900">{s.result.input.name}</div>
@@ -322,21 +334,54 @@ export default function JotishApp() {
       </div>
 
       {result && (
-        <section ref={previewRef} className="mt-6 print:mt-0">
-          <div className="no-print mb-3 flex flex-wrap items-center gap-2">
-            <button className="btn-primary" onClick={() => window.print()}>
-              🖨 প্রিন্ট করুন
-            </button>
-            <button className="btn-secondary" onClick={downloadPdf} disabled={pdfBusy}>
-              {pdfBusy ? "PDF তৈরি হচ্ছে…" : "⬇ PDF ডাউনলোড"}
-            </button>
-            <span className="text-xs text-gray-600">
-              প্রিন্টের সময় কাগজ A4 Landscape ও &quot;Background graphics&quot; চালু রাখুন।
-            </span>
+        <section ref={previewRef} className="mt-6 scroll-mt-20 print:mt-0">
+          <div className="no-print mb-4">
+            <h2 className="font-serif text-2xl font-bold text-red-900">{result.input.name}</h2>
+            <p className="text-sm text-amber-900">
+              {toBn(result.input.date.split("-").reverse().join("-"))} · {result.input.place.name}
+            </p>
           </div>
-          <ScaleToFit contentWidthPx={PAGE_WIDTH_PX}>
-            <Patra ref={patraRef} r={result} brand={brand} />
-          </ScaleToFit>
+          <div className="no-print sticky top-[58px] z-20 -mx-3 mb-4 overflow-x-auto bg-[#f6efe1]/95 px-3 py-2 backdrop-blur sm:mx-0 sm:px-0">
+            <div className="flex gap-2">
+              {([
+                ["summary", "কুণ্ডলী ও সারাংশ"],
+                ["readings", "বিস্তারিত ফলাফল"],
+                ["dosha", "দোষ ও যোগ"],
+                ["dasha", "দশা"],
+                ["patra", "জন্মপত্রিকা (প্রিন্ট)"],
+              ] as const).map(([k, label]) => (
+                <button
+                  key={k}
+                  onClick={() => setTab(k)}
+                  className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition ${tab === k ? "bg-red-800 text-amber-50 shadow" : "border border-amber-300 bg-white text-red-900 hover:bg-amber-50"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {tab !== "patra" ? (
+            <div className="no-print">
+              <Report r={result} tab={tab} chartStyle={chartStyle} />
+            </div>
+          ) : (
+            <>
+              <div className="no-print mb-3 flex flex-wrap items-center gap-2">
+                <button className="btn-primary" onClick={() => window.print()}>
+                  🖨 প্রিন্ট করুন
+                </button>
+                <button className="btn-secondary" onClick={downloadPdf} disabled={pdfBusy}>
+                  {pdfBusy ? "PDF তৈরি হচ্ছে…" : "⬇ PDF ডাউনলোড"}
+                </button>
+                <span className="text-xs text-gray-600">
+                  প্রিন্টের সময় কাগজ A4 Landscape ও &quot;Background graphics&quot; চালু রাখুন।
+                </span>
+              </div>
+              <ScaleToFit contentWidthPx={PAGE_WIDTH_PX}>
+                <Patra ref={patraRef} r={result} brand={brand} chartStyle={chartStyle} />
+              </ScaleToFit>
+            </>
+          )}
         </section>
       )}
 
