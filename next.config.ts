@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // sweph is a native Node addon: load it with require at runtime.
+  serverExternalPackages: ["sweph"],
+  // Ship the Swiss Ephemeris data files with the calculation route.
+  outputFileTracingIncludes: {
+    "/api/kundali": ["./ephe/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -1,26 +1,341 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Hind Siliguri", "Noto Serif Bengali", system-ui, sans-serif;
+  --font-serif: "Noto Serif Bengali", serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --red: #9b1c1c;
+  --red-dark: #7f1d1d;
+  --gold: #c9971c;
+  --gold-light: #f3d27a;
+  --paper: #fffaf0;
+  --ink: #1f2937;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #f6efe1;
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* ------------------------------------------------------------------ */
+/* Patra (A4 landscape pages). All sizes in mm so screen == print.     */
+/* ------------------------------------------------------------------ */
+.patra-root {
+  font-family: "Noto Serif Bengali", serif;
+  color: var(--ink);
+}
+.patra-page {
+  width: 297mm;
+  height: 210mm;
+  background: var(--paper);
+  padding: 5mm;
+  box-sizing: border-box;
+  overflow: hidden;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.patra-page + .patra-page {
+  margin-top: 8mm;
+}
+.frame-outer {
+  height: 100%;
+  border: 2.2mm solid var(--red);
+  outline: 0.6mm solid var(--gold);
+  outline-offset: -1.5mm;
+  padding: 1.2mm;
+  box-sizing: border-box;
+  background:
+    repeating-linear-gradient(45deg, var(--gold-light) 0 1.2mm, transparent 1.2mm 2.4mm) border-box;
+}
+.frame-inner {
+  height: 100%;
+  border: 0.5mm solid var(--gold);
+  background: radial-gradient(ellipse at center, #fffdf7 0%, #fff6e3 100%);
+  padding: 3mm 6mm;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6mm;
+}
+.p1-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.p1-title {
+  text-align: center;
+  flex: 1;
+}
+.ganesh {
+  color: var(--red);
+  font-weight: 700;
+  font-size: 11pt;
+}
+.p1-title h1 {
+  font-size: 26pt;
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--red);
+  text-shadow: 0 0.3mm 0 #f3d27a;
+}
+.byline {
+  font-size: 10pt;
+  color: #6b4b0d;
+  font-weight: 600;
+}
+.ribbon {
+  align-self: center;
+  background: linear-gradient(180deg, #b91c1c, #7f1d1d);
+  color: #fff7d6;
+  font-weight: 700;
+  font-size: 10.5pt;
+  padding: 0.6mm 8mm;
+  border: 0.5mm solid var(--gold);
+  border-radius: 1mm;
+  box-shadow: 0 0 0 0.6mm #fff inset;
+}
+.shloka {
+  text-align: center;
+  color: var(--red-dark);
+  font-weight: 600;
+  font-size: 9.5pt;
+  line-height: 1.5;
+}
+.jataka {
+  font-size: 9.6pt;
+  line-height: 1.6;
+  text-align: justify;
+  border-top: 0.3mm dashed var(--gold);
+  border-bottom: 0.3mm dashed var(--gold);
+  padding: 1mm 0;
+}
+.jataka b {
+  color: var(--red);
+}
+.p1-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr 1.1fr 0.95fr;
+  gap: 3mm;
+}
+.patra-box {
+  border: 0.5mm solid var(--gold);
+  border-radius: 1.5mm;
+  background: #fffdf8;
+  padding: 1.5mm;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.box-title {
+  background: var(--red);
+  color: #fff7d6;
+  text-align: center;
+  font-weight: 700;
+  font-size: 9.5pt;
+  border-radius: 1mm;
+  margin-bottom: 1mm;
+}
+.chart-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.chart-wrap svg {
+  max-height: 72mm;
+}
+.chart-wrap.small svg {
+  max-height: 70mm;
+}
+table.kv {
+  width: 100%;
+  font-size: 9.2pt;
+  border-collapse: collapse;
+}
+table.kv th,
+table.kv td {
+  border-bottom: 0.2mm solid #ead9a8;
+  padding: 0.9mm 1mm;
+  text-align: left;
+  vertical-align: top;
+}
+table.kv th {
+  color: var(--red-dark);
+  white-space: nowrap;
+  width: 36%;
+  font-weight: 700;
+}
+.brand-box {
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #fff8e6, #fdebc4);
+  gap: 0.6mm;
+}
+.brand-logo {
+  max-height: 16mm;
+  max-width: 30mm;
+  object-fit: contain;
+}
+.brand-name {
+  font-size: 12pt;
+  font-weight: 800;
+  color: var(--red);
+}
+.brand-line {
+  font-size: 9pt;
+}
+.brand-line.strong {
+  font-weight: 700;
+}
+.p-footer {
+  text-align: center;
+  font-size: 8pt;
+  color: #6b4b0d;
+}
+.p2-head {
+  text-align: center;
+}
+.p2-head h2 {
+  font-size: 18pt;
+  font-weight: 800;
+  color: var(--red);
+}
+.p2-head .sub {
+  font-size: 9pt;
+  color: #6b4b0d;
+}
+.p2-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 0.95fr;
+  gap: 3mm;
+}
+.p2-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+  min-height: 0;
+}
+table.grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.4pt;
+  background: #fffdf8;
+}
+table.grid-table th,
+table.grid-table td {
+  border: 0.25mm solid #d9b65a;
+  padding: 0.5mm 1mm;
+  text-align: center;
+}
+table.grid-table thead th {
+  background: var(--red);
+  color: #fff7d6;
+  font-weight: 700;
+}
+table.grid-table thead th.caption {
+  background: var(--red-dark);
+  font-size: 9.5pt;
+}
+table.grid-table tbody tr:nth-child(even) td {
+  background: #fdf3dc;
+}
+table.grid-table tr.current td {
+  background: #fde68a !important;
+  font-weight: 700;
+}
+.strong {
+  font-weight: 700;
+}
+.mono {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.panchang-box {
+  flex: 1;
+}
+.pan-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1.4mm 2mm;
+  font-size: 8.8pt;
+}
+.pan-grid b {
+  color: var(--red-dark);
+}
+.dasha-note {
+  font-size: 7.8pt;
+  color: #6b4b0d;
+  text-align: center;
+  margin-top: 0.5mm;
+}
+
+/* ------------------------------------------------------------------ */
+/* Print                                                               */
+/* ------------------------------------------------------------------ */
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    margin: 0;
+    padding: 0;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-scale {
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+  }
+  .print-only-area {
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  .patra-page {
+    margin: 0 !important;
+    break-after: page;
+    page-break-after: always;
+  }
+  .patra-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
+
+/* ---------------- App UI ---------------- */
+@layer components {
+  .card {
+    @apply rounded-xl border border-amber-300 bg-white/90 p-4 shadow-sm sm:p-5;
+  }
+  .card-title {
+    @apply mb-3 font-serif text-lg font-bold text-red-800;
+  }
+  .lbl {
+    @apply block text-sm font-semibold text-amber-950;
+  }
+  .field {
+    @apply mt-1 block w-full rounded-md border border-amber-300 bg-white px-3 py-2 text-base font-normal outline-none focus:border-red-700 focus:ring-2 focus:ring-red-200 disabled:bg-gray-100;
+  }
+  .btn-primary {
+    @apply rounded-md bg-red-800 px-5 py-2.5 font-semibold text-amber-50 shadow hover:bg-red-900 disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply rounded-md border border-red-800 bg-amber-50 px-5 py-2.5 font-semibold text-red-900 hover:bg-amber-100 disabled:opacity-60;
+  }
 }
