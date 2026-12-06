@@ -9,7 +9,7 @@ import PlaceSearch from "./PlaceSearch";
 import ScaleToFit from "./ScaleToFit";
 import Report, { type ReportTab } from "./Report";
 import { useChartStyle } from "@/lib/prefs";
-import { OmSun } from "./Emblems";
+import ZodiacWheel from "./ZodiacWheel";
 
 // 297mm at 96 dpi.
 const PAGE_WIDTH_PX = Math.round((297 / 25.4) * 96);
@@ -194,18 +194,18 @@ export default function JotishApp() {
   return (
     <main className="mx-auto max-w-6xl px-3 py-5 sm:px-6 print:m-0 print:max-w-none print:p-0">
       <section className="no-print relative mb-6 overflow-hidden rounded-2xl border border-amber-300 bg-gradient-to-br from-red-900 via-red-800 to-amber-600 p-5 text-amber-50 shadow-lg sm:p-8">
-        <div className="pointer-events-none absolute -right-10 -top-10 opacity-20">
-          <OmSun size={220} />
+        <div className="pointer-events-none absolute -right-16 -top-16 opacity-40 sm:-right-6 sm:-top-10 sm:opacity-70">
+          <ZodiacWheel size={300} />
         </div>
         <p className="text-sm font-semibold text-amber-200">॥ শ্রীশ্রী গণেশায় নমঃ ॥</p>
-        <h1 className="mt-1 font-serif text-3xl font-extrabold sm:text-4xl">{brand.orgName}</h1>
-        <p className="mt-2 max-w-2xl text-amber-100">
+        <h1 className="relative mt-1 font-serif text-4xl font-extrabold drop-shadow sm:text-5xl">{brand.orgName}</h1>
+        <p className="relative mt-2 max-w-2xl text-amber-100">
           নাম, জন্ম তারিখ, সময় ও স্থান দিন — সুইস এফিমেরিস দিয়ে নির্ভুল বৈদিক গণনায় তৈরি হবে আপনার শুভ জন্মপত্রিকা,
           বর্তমান দশা, দোষ-যোগ বিচার ও জীবনের প্রতিটি দিকের ফলাফল।
         </p>
-        <div className="mt-4 flex flex-wrap gap-2 text-xs">
-          {["লাহিড়ী অয়নাংশ", "বাংলা ও উত্তর ভারতীয় কুণ্ডলী", "বিংশোত্তরী ও অষ্টোত্তরী দশা", "মাঙ্গলিক · কালসর্প · সাড়েসাতি", "প্রিন্ট ও PDF"].map((t) => (
-            <span key={t} className="rounded-full bg-white/15 px-3 py-1">{t}</span>
+        <div className="relative mt-4 flex max-w-2xl flex-wrap gap-2 text-xs">
+          {["☉ লাহিড়ী অয়নাংশ", "☽ বাংলা ও উত্তর ভারতীয় কুণ্ডলী", "♃ বিংশোত্তরী ও অষ্টোত্তরী দশা", "♂ মাঙ্গলিক · কালসর্প · সাড়েসাতি", "♀ বিবাহ মিলন", "🖨 প্রিন্ট ও PDF"].map((t) => (
+            <span key={t} className="rounded-full border border-amber-200/40 bg-white/15 px-3 py-1 backdrop-blur">{t}</span>
           ))}
         </div>
       </section>
@@ -344,8 +344,9 @@ export default function JotishApp() {
           <div className="no-print sticky top-[58px] z-20 -mx-3 mb-4 overflow-x-auto bg-[#f6efe1]/95 px-3 py-2 backdrop-blur sm:mx-0 sm:px-0">
             <div className="flex gap-2">
               {([
-                ["summary", "কুণ্ডলী ও সারাংশ"],
+                ["summary", "☸ কুণ্ডলী ও সারাংশ"],
                 ["readings", "বিস্তারিত ফলাফল"],
+                ["bhava", "ভাব, নক্ষত্র ও রত্ন"],
                 ["dosha", "দোষ ও যোগ"],
                 ["dasha", "দশা"],
                 ["patra", "জন্মপত্রিকা (প্রিন্ট)"],

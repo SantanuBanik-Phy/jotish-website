@@ -21,6 +21,8 @@ export interface Finding {
   level: Level;
   text: string;
   remedy?: string;
+  /** Manglik only: strong (from lagna), mild (from moon only) or cancelled. */
+  strength?: "strong" | "mild" | "cancelled" | "none";
 }
 
 const KENDRA = [1, 4, 7, 10];
@@ -105,14 +107,18 @@ export function doshas(r: KundaliResult): Finding[] {
   if (mars.house === 2 && (mars.rashi === 2 || mars.rashi === 5)) cancels.push("দ্বিতীয়ে মিথুন/কন্যায় মঙ্গল");
   if (mars.house === 4 && (mars.rashi === 0 || mars.rashi === 7)) cancels.push("চতুর্থে নিজ রাশিতে মঙ্গল");
   if (mars.house === 12 && (mars.rashi === 1 || mars.rashi === 6)) cancels.push("দ্বাদশে বৃষ/তুলায় মঙ্গল");
+  if (row(r, "venus").rashi === mars.rashi) cancels.push("শুক্র মঙ্গলের সাথে যুক্ত");
+  if (mars.house === 8 && (mars.rashi === 8 || mars.rashi === 11)) cancels.push("অষ্টমে ধনু/মীনে মঙ্গল");
   const manglik = mL || mM;
+  const strength = !manglik ? "none" : cancels.length ? "cancelled" : mL ? "strong" : "mild";
   out.push({
     key: "manglik",
+    strength,
     title: "মাঙ্গলিক (কুজ) দোষ",
     present: manglik,
     level: !manglik ? "good" : cancels.length ? "mixed" : "bad",
     text: manglik
-      ? `মঙ্গল লগ্ন থেকে ${toBn(fromLagna)} ভাবে${mL ? " (দোষযুক্ত)" : ""} এবং চন্দ্র থেকে ${toBn(fromMoon)} ভাবে${mM ? " (দোষযুক্ত)" : ""} আছেন। ${mL && mM ? "উভয় দিক থেকে দোষ — প্রবল।" : "একদিক থেকে দোষ — মৃদু।"}${cancels.length ? ` তবে দোষ খণ্ডন হচ্ছে: ${cancels.join("; ")}।` : ""} বিবাহের আগে পাত্র/পাত্রীর কুণ্ডলী মিলিয়ে নেওয়া উচিত; উভয়ের মাঙ্গলিক দোষ থাকলে দোষ কেটে যায়।`
+      ? `মঙ্গল লগ্ন থেকে ${toBn(fromLagna)} ভাবে${mL ? " (দোষযুক্ত)" : ""} এবং চন্দ্র থেকে ${toBn(fromMoon)} ভাবে${mM ? " (দোষযুক্ত)" : ""} আছেন। ${mL && mM ? "উভয় দিক থেকে দোষ — প্রবল।" : mL ? "লগ্ন থেকে দোষ — পূর্ণ মাঙ্গলিক।" : "শুধু চন্দ্র থেকে দোষ — আংশিক (মৃদু) মাঙ্গলিক; অনেক পঞ্জিকা একে মাঙ্গলিক ধরে না।"}${cancels.length ? ` তবে দোষ খণ্ডন হচ্ছে: ${cancels.join("; ")}।` : ""} বিবাহের আগে পাত্র/পাত্রীর কুণ্ডলী মিলিয়ে নেওয়া উচিত; উভয়ের মাঙ্গলিক দোষ থাকলে দোষ কেটে যায়।`
       : `মঙ্গল লগ্ন থেকে ${toBn(fromLagna)} ও চন্দ্র থেকে ${toBn(fromMoon)} ভাবে — মাঙ্গলিক দোষ নেই।`,
     remedy: manglik ? REMEDY.mars : undefined,
   });

@@ -27,6 +27,7 @@ import { setChartStyle, type ChartStyle } from "@/lib/prefs";
 import { bengaliDateText, formatYmdBn, planetStatus } from "@/lib/patra/format";
 import { formatDateShortBn } from "@/lib/astro/bn";
 import KundaliChart from "./KundaliChart";
+import { NAKSHATRA_INFO, bhavaTable, gochar, luckyInfo, upcomingPeriods } from "@/lib/astro/details";
 import { itemsFromRows } from "./NorthChart";
 
 const LEVEL_STYLE: Record<Level, string> = {
@@ -59,7 +60,7 @@ function FindingCard({ f }: { f: Finding }) {
   );
 }
 
-export type ReportTab = "summary" | "readings" | "dosha" | "dasha";
+export type ReportTab = "summary" | "readings" | "bhava" | "dosha" | "dasha";
 
 export default function Report({
   r,
@@ -77,6 +78,10 @@ export default function Report({
   const ys = useMemo(() => yogas(r), [r]);
   const areas = useMemo(() => lifeAreas(r), [r]);
   const readings = useMemo(() => planetReadings(r), [r]);
+  const bhavas = useMemo(() => bhavaTable(r), [r]);
+  const transits = useMemo(() => gochar(r), [r]);
+  const lucky = useMemo(() => luckyInfo(r), [r]);
+  const upcoming = useMemo(() => upcomingPeriods(r, jdNow, 10), [r, jdNow]);
   const [openMd, setOpenMd] = useState<number | null>(null);
   const [selected, setSelected] = useState<PlanetId | null>(null);
 
@@ -126,7 +131,7 @@ export default function Report({
             ["গণ / বর্ণ", `${r.moon.gana} / ${r.moon.varna}`],
             ["যোনি / নাড়ী", `${r.moon.yoni} / ${r.moon.nadi}`],
           ].map(([k, v]) => (
-            <div key={k} className="rounded-lg border border-amber-200 bg-white/90 p-3">
+            <div key={k} className="stat">
               <div className="text-xs text-amber-800">{k}</div>
               <div className="font-serif font-bold text-red-900">{v}</div>
             </div>
@@ -243,9 +248,86 @@ export default function Report({
       </div>
     );
 
+  if (tab === "bhava") {
+    const ni = NAKSHATRA_INFO[r.panchang.nakshatra.index];
+    return (
+      <div className="space-y-5">
+        <div className="card bg-gradient-to-br from-white to-amber-50">
+          <h3 className="card-title">জন্ম নক্ষত্র — {NAKSHATRA_BN[p.nakshatra.index]} ({toBn(p.nakshatra.pada)} পদ)</h3>
+          <div className="grid gap-3 sm:grid-cols-4">
+            {[
+              ["দেবতা", ni.deity],
+              ["প্রতীক", ni.symbol],
+              ["প্রকৃতি", ni.nature],
+              ["নক্ষত্রপতি", PLANET_BN[r.planets.find((x) => x.id === "moon")!.nakshatraLord]],
+            ].map(([k, v]) => (
+              <div key={k} className="stat">
+                <div className="text-xs text-amber-800">{k}</div>
+                <div className="font-bold text-red-900">{v}</div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 leading-relaxed">{ni.text}</p>
+        </div>
+
+        <div className="card">
+          <h3 className="card-title">শুভ রত্ন, রং ও সংখ্যা</h3>
+          <div className="grid gap-3 md:grid-cols-3">
+            {lucky.gems.map((g) => (
+              <div key={g.planet} className="rounded-xl border border-amber-300 bg-gradient-to-br from-amber-50 to-white p-3 text-center">
+                <div className="text-3xl">💎</div>
+                <div className="font-serif text-lg font-bold text-red-900">{g.gem}</div>
+                <div className="text-sm">{PLANET_BN[g.planet]} — {g.role}</div>
+                <div className="text-xs text-gray-600">আঙুল: {g.finger}</div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+            <div><b className="text-red-900">শুভ রং:</b> {lucky.colors}</div>
+            <div><b className="text-red-900">শুভ সংখ্যা:</b> {lucky.numbers}</div>
+            <div><b className="text-red-900">শুভ বার:</b> {lucky.days}</div>
+            <div><b className="text-red-900">ইষ্ট উপাসনা:</b> {lucky.deity}</div>
+            <div className="sm:col-span-2"><b className="text-red-900">শুভ নামাক্ষর:</b> {lucky.nameSyllables}</div>
+            <div className="sm:col-span-2"><b className="text-red-900">সাবধান:</b> {lucky.avoid}</div>
+          </div>
+          <p className="mt-2 text-xs text-gray-500">রত্ন ধারণের আগে অভিজ্ঞ জ্যোতিষীর পরামর্শ ও রত্নের ওজন যাচাই করে নিন।</p>
+        </div>
+
+        <div className="card">
+          <h3 className="card-title">দ্বাদশ ভাব বিচার</h3>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {bhavas.map((b) => (
+              <div key={b.house} className="rounded-xl border border-amber-200 bg-white p-3 shadow-sm">
+                <div className="mb-1 flex items-center gap-2">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-red-800 font-bold text-amber-50">{toBn(b.house)}</span>
+                  <div>
+                    <div className="font-bold text-red-900">{b.name} · {RASHI_BN[b.sign]}</div>
+                    <div className="text-xs text-gray-600">{b.area}</div>
+                  </div>
+                </div>
+                <p className="text-sm leading-relaxed">{b.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (tab === "dosha")
     return (
       <div className="space-y-5">
+        <div className="card">
+          <h3 className="card-title">বর্তমান গোচর (শনি, বৃহস্পতি, রাহু)</h3>
+          <div className="grid gap-3 md:grid-cols-3">
+            {transits.map((t) => (
+              <div key={t.planet} className={`rounded-lg border p-3 text-sm ${t.good ? LEVEL_STYLE.good : LEVEL_STYLE.mixed}`}>
+                <div className="font-bold">{PLANET_BN[t.planet]} → {RASHI_BN[t.sign]}</div>
+                <p className="mt-1">{t.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
         <div className="card">
           <h3 className="card-title">দোষ বিচার</h3>
           <div className="grid gap-3 md:grid-cols-2">{ds.map((f) => <FindingCard key={f.key} f={f} />)}</div>
@@ -265,6 +347,22 @@ export default function Report({
   // dasha tab
   return (
     <div className="space-y-5">
+      <div className="card bg-gradient-to-br from-white to-amber-50">
+        <h3 className="card-title">আগামী সময়ের পূর্বাভাস (অন্তর্দশা অনুযায়ী)</h3>
+        <ol className="relative space-y-3 border-l-2 border-amber-300 pl-4">
+          {upcoming.map((u, i) => (
+            <li key={i} className="relative">
+              <span className={`absolute -left-[23px] top-1 h-3.5 w-3.5 rounded-full border-2 border-white ${u.current ? "bg-red-700" : "bg-amber-400"}`} />
+              <div className="font-bold text-red-900">
+                {PLANET_BN[u.md]} / {PLANET_BN[u.ad]}
+                {u.current && <span className="ml-2 rounded bg-red-800 px-1.5 py-0.5 text-xs text-amber-50">চলছে</span>}
+                <span className="ml-2 text-sm font-normal text-gray-600">{jdDate(r, u.startJd)} → {jdDate(r, u.endJd)}</span>
+              </div>
+              <p className="text-sm">{u.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
       <div className="card">
         <h3 className="card-title">বিংশোত্তরী মহাদশা ও অন্তর্দশা</h3>
         <p className="mb-3 text-sm">জন্মকালে {PLANET_BN[r.vimshottari.birthLord]} দশা ভোগ্য {formatYmdBn(r.vimshottari.balanceYears)}। যে কোনো মহাদশায় চাপ দিলে তার অন্তর্দশা দেখাবে।</p>

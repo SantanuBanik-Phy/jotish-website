@@ -47,7 +47,7 @@
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # vitest: 130 unit, cross-check and reference tests
+npm test           # vitest: 139 unit, cross-check and reference tests
 npm run build
 ```
 
@@ -64,6 +64,7 @@ npm run build
 - পয়লা বৈশাখ 2023/2024/2025 fall on the West Bengal dates.
 - Drik Panchang (Kolkata, 25 Dec 2023): sunrise/sunset, dinamana, and the end times of
   Rohini, Garaja karana, Chaturdashi and Shubha yoga all match within 2 minutes.
+- Prokerala Guna Milan (two Ujjain births): all eight koota scores and the 20.5/36 total match.
 
 ## Configuration (environment variables)
 

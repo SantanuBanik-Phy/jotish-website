@@ -100,3 +100,41 @@ describe("Ashtakoota", () => {
       }
   });
 });
+
+import { extraChecks, rajjuOf, kootaExplanation } from "@/lib/astro/matching";
+import { bhavaTable, gochar, luckyInfo, upcomingPeriods, NAKSHATRA_INFO, NAME_SYLLABLES } from "@/lib/astro/details";
+
+describe("extra matching checks", () => {
+  it("rajju pattern repeats every 9 nakshatras (পাদ কটি নাভি কণ্ঠ শির কণ্ঠ নাভি কটি পাদ)", () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(rajjuOf)).toEqual([0, 1, 2, 3, 4, 3, 2, 1, 0, 0]);
+  });
+  it("Ashwini–Jyeshtha is a vedha pair", () => {
+    const x = extraChecks({ rashi: 0, degInSign: 1, nakshatra: 0, pada: 1 }, { rashi: 7, degInSign: 20, nakshatra: 17, pada: 2 });
+    expect(x.find((c) => c.key === "vedha")!.ok).toBe(false);
+  });
+  it("every koota has an explanation", () => {
+    const m = ashtakoota({ rashi: 1, degInSign: 15, nakshatra: 3, pada: 2 }, { rashi: 6, degInSign: 10, nakshatra: 14, pada: 1 });
+    for (const k of m.kootas) expect(kootaExplanation(k).length).toBeGreaterThan(5);
+  });
+});
+
+describe("details", () => {
+  const r = computeKundali(india, NOW);
+  it("tables are complete", () => {
+    expect(NAKSHATRA_INFO).toHaveLength(27);
+    expect(NAME_SYLLABLES).toHaveLength(27);
+    expect(bhavaTable(r)).toHaveLength(12);
+    expect(gochar(r)).toHaveLength(3);
+  });
+  it("lucky gems start with the lagna lord (Taurus → Venus → diamond)", () => {
+    const l = luckyInfo(r);
+    expect(l.lagnaLord).toBe("venus");
+    expect(l.gems[0].gem).toContain("হীরা");
+  });
+  it("upcoming periods start with the running antardasha", () => {
+    const u = upcomingPeriods(r, r.transit.jd, 5);
+    expect(u).toHaveLength(5);
+    expect(u[0].current).toBe(true);
+    for (let i = 1; i < u.length; i++) expect(u[i].startJd).toBeCloseTo(u[i - 1].endJd, 6);
+  });
+});

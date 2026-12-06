@@ -339,3 +339,57 @@ table.grid-table tr.current td {
     @apply rounded-md border border-red-800 bg-amber-50 px-5 py-2.5 font-semibold text-red-900 hover:bg-amber-100 disabled:opacity-60;
   }
 }
+
+/* ---------------- Decorative ---------------- */
+@keyframes zodiac-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.zodiac-spin {
+  animation: zodiac-spin 120s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zodiac-spin {
+    animation: none;
+  }
+}
+@media screen {
+  body {
+    background-color: #f7efe0;
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(245, 158, 11, 0.12), transparent 40%),
+      radial-gradient(circle at 90% 20%, rgba(185, 28, 28, 0.08), transparent 35%),
+      radial-gradient(circle at 50% 100%, rgba(245, 158, 11, 0.1), transparent 45%);
+    background-attachment: fixed;
+  }
+}
+@layer components {
+  .card {
+    position: relative;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: linear-gradient(90deg, #7f1d1d, #d97706, #7f1d1d);
+  }
+  .card-title {
+    @apply flex items-center gap-2;
+  }
+  .card-title::before {
+    content: "✦";
+    @apply text-amber-500;
+  }
+  .stat {
+    @apply rounded-xl border border-amber-200 bg-gradient-to-br from-white to-amber-50 p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md;
+  }
+}
+.chart-label {
+  cursor: help;
+}
+.chart-label:hover {
+  fill: #b91c1c;
+}

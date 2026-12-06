@@ -174,3 +174,121 @@ export function ashtakoota(boy: MoonInfo, girl: MoonInfo): MatchResult {
           : "নিম্ন মিলন (১৮-র কম) — শাস্ত্রমতে বিবাহ পরামর্শযোগ্য নয়, অভিজ্ঞ জ্যোতিষীর পরামর্শ নিন।";
   return { kootas: k, total, verdict, level, notes };
 }
+
+// ------------------------------------------------------------------
+// Additional (দশকূট / দক্ষিণী) checks and koota explanations.
+
+export interface ExtraCheck {
+  key: string;
+  name: string;
+  ok: boolean;
+  text: string;
+}
+
+const RAJJU_BN = ["পাদ", "কটি", "নাভি", "কণ্ঠ", "শির"];
+const RAJJU_SEQ = [0, 1, 2, 3, 4, 3, 2, 1, 0];
+export function rajjuOf(nak: number): number {
+  return RAJJU_SEQ[nak % 9];
+}
+
+const VEDHA: [number, number][] = [
+  [0, 17], [1, 16], [2, 15], [3, 14], [5, 21], [6, 20], [7, 19], [8, 18],
+  [9, 26], [10, 25], [11, 24], [12, 23], [4, 22], [4, 13], [13, 22],
+];
+
+export function extraChecks(boy: MoonInfo, girl: MoonInfo): ExtraCheck[] {
+  const n = ((boy.nakshatra - girl.nakshatra + 27) % 27) + 1; // girl → boy count
+  const out: ExtraCheck[] = [];
+  const mahendra = [4, 7, 10, 13, 16, 19, 22, 25].includes(n);
+  out.push({
+    key: "mahendra",
+    name: "মাহেন্দ্র কূট",
+    ok: mahendra,
+    text: mahendra
+      ? `পাত্রীর নক্ষত্র থেকে পাত্রের নক্ষত্র ${toBn(n)}তম — মাহেন্দ্র শুভ, বংশবৃদ্ধি ও সমৃদ্ধির ইঙ্গিত।`
+      : `পাত্রীর নক্ষত্র থেকে পাত্রের নক্ষত্র ${toBn(n)}তম — মাহেন্দ্র কূট মেলেনি (বিশেষ দোষ নয়)।`,
+  });
+  const sd = n >= 13;
+  out.push({
+    key: "streedeergha",
+    name: "স্ত্রী-দীর্ঘ",
+    ok: sd,
+    text: sd
+      ? `দূরত্ব ${toBn(n)} (১৩ বা বেশি) — স্ত্রীর সুখ ও সৌভাগ্যের জন্য শুভ।`
+      : `দূরত্ব ${toBn(n)} (১৩-র কম) — স্ত্রী-দীর্ঘ মেলেনি; অন্য কূট ভালো হলে গৌণ।`,
+  });
+  const br = rajjuOf(boy.nakshatra);
+  const gr = rajjuOf(girl.nakshatra);
+  out.push({
+    key: "rajju",
+    name: "রজ্জু",
+    ok: br !== gr,
+    text:
+      br !== gr
+        ? `পাত্র ${RAJJU_BN[br]} রজ্জু, পাত্রী ${RAJJU_BN[gr]} রজ্জু — ভিন্ন, রজ্জু দোষ নেই।`
+        : `দুজনেই ${RAJJU_BN[br]} রজ্জু — রজ্জু দোষ (দক্ষিণী মতে দাম্পত্য দীর্ঘায়ুর জন্য গুরুত্বপূর্ণ)।`,
+  });
+  const vedha = VEDHA.some(
+    ([a, b]) => (a === boy.nakshatra && b === girl.nakshatra) || (b === boy.nakshatra && a === girl.nakshatra),
+  );
+  out.push({
+    key: "vedha",
+    name: "বেধ",
+    ok: !vedha,
+    text: vedha
+      ? `${NAKSHATRA_BN[boy.nakshatra]} ও ${NAKSHATRA_BN[girl.nakshatra]} পরস্পর বেধ নক্ষত্র — বেধ দোষ, বাধা ও মনোমালিন্যের ইঙ্গিত।`
+      : "নক্ষত্রদ্বয়ের মধ্যে বেধ নেই।",
+  });
+  return out;
+}
+
+/** One explanatory sentence per koota depending on how much it scored. */
+export function kootaExplanation(k: Koota): string {
+  const full = k.score === k.max;
+  const zero = k.score === 0;
+  const E: Record<string, [string, string, string]> = {
+    varna: [
+      "বর্ণ মিলেছে — পারস্পরিক শ্রদ্ধা ও কর্মে সহযোগিতা থাকবে।",
+      "",
+      "পাত্রীর বর্ণ পাত্রের থেকে উচ্চ — অহং ও মতের সংঘাত এড়াতে নম্রতা দরকার।",
+    ],
+    vashya: [
+      "বশ্য সম্পূর্ণ — পরস্পরের প্রতি স্বাভাবিক আকর্ষণ ও প্রভাব।",
+      "বশ্য আংশিক — আকর্ষণ আছে, তবে মাঝে মাঝে কর্তৃত্ব নিয়ে টানাপোড়েন।",
+      "বশ্য মেলেনি — একে অপরকে বুঝতে সময় লাগবে।",
+    ],
+    tara: [
+      "তারা শুভ — একে অপরের ভাগ্য ও স্বাস্থ্যের পক্ষে মঙ্গলজনক।",
+      "তারা একদিক থেকে শুভ — মিশ্র ফল।",
+      "তারা অশুভ — স্বাস্থ্য ও ভাগ্যে সতর্কতা প্রয়োজন।",
+    ],
+    yoni: [
+      "যোনি একই/মিত্র — শারীরিক ও স্বভাবগত গভীর সামঞ্জস্য।",
+      "যোনি মধ্যম — স্বভাবে কিছু পার্থক্য থাকলেও মানিয়ে নেওয়া যায়।",
+      "যোনি শত্রু — স্বভাবে বিরোধ, ধৈর্য ও বোঝাপড়া জরুরি।",
+    ],
+    maitri: [
+      "রাশিপতিরা মিত্র — চিন্তাধারা ও মানসিকতায় চমৎকার মিল।",
+      "রাশিপতিদের সম্পর্ক মধ্যম — মতের মিল আংশিক।",
+      "রাশিপতিরা শত্রু — মানসিক দূরত্ব হতে পারে, খোলাখুলি আলোচনা দরকার।",
+    ],
+    gana: [
+      "গণ মিলেছে — মেজাজ ও জীবনযাত্রায় সামঞ্জস্য।",
+      "গণ আংশিক — মেজাজে সামান্য পার্থক্য।",
+      "গণ বিরোধ (রাক্ষস-দেব/মনুষ্য) — রাগ ও অহং থেকে সংঘাত সম্ভব।",
+    ],
+    bhakoot: [
+      "ভকূট শুভ — পারিবারিক সুখ, অর্থ ও সন্তান বিষয়ে শুভ।",
+      "",
+      "ভকূট দোষ — আর্থিক টানাপোড়েন বা পারিবারিক অশান্তির ইঙ্গিত।",
+    ],
+    nadi: [
+      "নাড়ী ভিন্ন — স্বাস্থ্য ও বংশধারার পক্ষে শুভ।",
+      "",
+      "নাড়ী দোষ — শাস্ত্রে সবচেয়ে গুরুত্বপূর্ণ দোষ; প্রতিকার ও বিশেষজ্ঞ পরামর্শ আবশ্যক।",
+    ],
+  };
+  const e = E[k.key];
+  if (!e) return "";
+  return full ? e[0] : zero ? e[2] : e[1] || e[0];
+}
