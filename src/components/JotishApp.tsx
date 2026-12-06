@@ -342,7 +342,7 @@ export default function JotishApp() {
 
       <footer className="no-print mt-8 text-center text-xs text-gray-500">
         গণনা: Swiss Ephemeris (নিরয়ণ, লাহিড়ী অয়নাংশ, ট্রু নোড) ·{" "}
-        <a className="underline" href={process.env.NEXT_PUBLIC_SOURCE_URL || "#"}>সোর্স কোড (AGPL-3.0)</a>
+        <a className="underline" href={process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/SantanuBanik-Phy/jotish-website"}>সোর্স কোড (AGPL-3.0)</a>
       </footer>
     </main>
   );
